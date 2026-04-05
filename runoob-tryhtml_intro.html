@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职业倾向自我探索(SDS)自动计分版</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        h1, h2, h3 { text-align: center; color: #2c3e50; }
+        .section-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th { background-color: #f2f2f2; }
+        tr:hover { background-color: #f5f5f5; }
+        label { cursor: pointer; display: block; }
+        .eval-select { padding: 5px; width: 60px; }
+        .btn-calc {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn-calc:hover { background-color: #2980b9; }
+        #result-box {
+            display: none;
+            background: #e8f8f5;
+            border-left: 5px solid #1abc9c;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+        .code-highlight { font-size: 24px; font-weight: bold; color: #c0392b; }
+    </style>
+</head>
+<body>
+
+    <h1>职业倾向自我探索 (SDS)</h1>
+    <p style="text-align:center;">请按照每部分的说明完成选择，点击最下方的按钮获取综合职业码。</p>
+
+    <div class="section-card">
+        <h2>第二部分：活动</h2>
+        <p>请判断您的偏好，选择“喜欢(L)”记1分，选择“不喜欢/无所谓(D)”记0分。</p>
+        <div id="activities-container"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>第三部分：能力</h2>
+        <p>您完全能做或做得很棒选择“是(Y)”记1分，从没做过或做得很差选择“否(N)”记0分。</p>
+        <div id="abilities-container"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>第四部分：职业</h2>
+        <p>对该职业感兴趣选“是(Y)”记1分，不感兴趣选“否(N)”记0分。</p>
+        <div id="occupations-container"></div>
+    </div>
+
+    <div class="section-card">
+        <h2>第五部分：自我评估</h2>
+        <p>请在 1(低) 到 7(高) 之间对自己进行评分。</p>
+        
+        <h3>自我评估（1）</h3>
+        <table>
+            <tr>
+                <th>R 机械操作能力</th><th>I 科学研究能力</th><th>A 艺术创作能力</th>
+                <th>S 教授讲解能力</th><th>E 商业推销能力</th><th>C 事务管理能力</th>
+            </tr>
+            <tr>
+                <td><select id="eval1_R" class="eval-select"></select></td>
+                <td><select id="eval1_I" class="eval-select"></select></td>
+                <td><select id="eval1_A" class="eval-select"></select></td>
+                <td><select id="eval1_S" class="eval-select"></select></td>
+                <td><select id="eval1_E" class="eval-select"></select></td>
+                <td><select id="eval1_C" class="eval-select"></select></td>
+            </tr>
+        </table>
+
+        <h3>自我评估（2）</h3>
+        <table>
+            <tr>
+                <th>R 动手能力</th><th>I 数学能力</th><th>A 音乐能力</th>
+                <th>S 理解他人能力</th><th>E 管理能力</th><th>C 行政能力</th>
+            </tr>
+            <tr>
+                <td><select id="eval2_R" class="eval-select"></select></td>
+                <td><select id="eval2_I" class="eval-select"></select></td>
+                <td><select id="eval2_A" class="eval-select"></select></td>
+                <td><select id="eval2_S" class="eval-select"></select></td>
+                <td><select id="eval2_E" class="eval-select"></select></td>
+                <td><select id="eval2_C" class="eval-select"></select></td>
+            </tr>
+        </table>
+    </div>
+
+    <button type="button" class="btn-calc" onclick="calculateResult()">计算我的测试结果</button>
+
+    <div id="result-box">
+        <h2>您的测试结果</h2>
+        <p>各项综合得分如下：</p>
+        <ul>
+            <li><strong>R (现实型):</strong> <span id="score_R">0</span></li>
+            <li><strong>I (研究型):</strong> <span id="score_I">0</span></li>
+            <li><strong>A (艺术型):</strong> <span id="score_A">0</span></li>
+            <li><strong>S (社会型):</strong> <span id="score_S">0</span></li>
+            <li><strong>E (企业型):</strong> <span id="score_E">0</span></li>
+            <li><strong>C (常规型):</strong> <span id="score_C">0</span></li>
+        </ul>
+        <p>您的综合职业码 (前三名) 是: <span class="code-highlight" id="final_code"></span></p>
+    </div>
+
+<script>
+    const data = {
+        activities: {
+            R: ["修理或组装电子产品","修理自行车","修理或组装机械产品","用木头做东西","参加技术教育或手工制作课程","参加机械制图课程","参加木工技术课程","参加自动化机械课程","与杰出的机械师或者技术人员一起工作","在室外工作","操作自动化机器或者设备"],
+            I: ["阅读科学书籍和杂志","在研究室或实验室工作","从事一项科学项目","研究一个科学理论","从事与化工品有关的工作","应用数学解决实际问题","上物理课","上化学课","上数学课","上生物课","研究学术或者技术问题"],
+            A: ["素描 / 制图 / 绘画","设计家具，服装或者海报","在乐队/管弦乐队/其他组团中演奏","练习乐器","创造肖像或者拍照","写小说或者戏剧","上艺术课","编曲或者谱曲（不限曲种）","与有天赋的艺术家、作家或者雕塑家一起工作","为他人表演（跳舞、唱歌、小品等）","阅读艺术、文学或者音乐类文章"],
+            S: ["会见重要的教育家或者咨询师","阅读社会学文章和书籍","为慈善团体工作","帮助他人解决他们的个人问题","研究青少年的犯罪问题","阅读心理学文章或者书籍","上人类关系课程","在高中教书","照看有精神疾病的病人的活动","给成年人讲课","从事志愿者的工作"],
+            E: ["学习商业成功的策略","创业","参加销售会议","参加行政管理或领导力的短期课程","担任任何组织的负责人","监督管理其他人的工作","会晤重要的执行长官或者领导","领导一个团队实现某个目标","参加政治竞选","担任某一组织或者企业的顾问","阅读商业杂志或文章"],
+            C: ["填写收入报税表","在交易或记账时进行加、减、乘、除的计算","使用办公设备","坚持做详细的开支记录","建立记录系统（如记录钱，人员，原材料等）","上会计课","上商业数学课","建立生活用品或商品的清单","检查文案或者产品中的错误或瑕疵","更新记录或文档","在办公室内工作"]
+        },
+        abilities: {
+            R: ["我能使用电锯、车床或磨砂机等木工工具","我能画有比例要求的图纸","我能给汽车加油或者换轮胎","我能使用电钻、磨床或缝纫机等电动工具","我能给家具或木制品刷漆","我能修理简单的电器用品","我能修理家具","我能使用很多手工工具","我能简单地修理水管","我能制造简单的木工作品","我能粉刷房间"],
+            I: ["我能使用代数解决数学问题","我能执行一项科学实验或者调查","我明白放射性元素的半衰期","我能使用对数表","我能使用计算机研究一个科学问题","我能描述白细胞的功能","我能解释简单的化学方程式","我明白为什么人造卫星不会坠落到地球上","我能写一篇科学报告","我明白宇宙大爆炸理论","我明白DNA在遗传中的作用"],
+            A: ["我能演奏乐器","我能参加二部或四部合唱","我能独唱","我能演戏","我能朗诵","我能画画（油画或水彩）或雕塑","我能创作或者编曲","我能设计衣服、海报或者家具","我会写很不错的故事或诗","我能写一篇演讲稿","我能拍摄很吸引人的照片"],
+            S: ["我发现与不同类型的人交谈很容易","我擅长向其他人解释或说明一些事情","我能做一个有亲和力的组织者","人们常向我诉说他们的困扰","我能很轻松地教小孩子","我能很轻松地教成年人","我擅长帮助感到不安或者困扰的人们","我对社会关系有很好的理解","我擅长教别人","我擅长使别人感到轻松","相比物和观念，我更擅长与人打交道"],
+            E: ["我知道如何成为一个成功的领导","我是一个优秀的公共演说者","我能组织某个销售活动","我能组织其他人的工作","我是一个有抱抱而且意志坚定的人","我擅长让别人按照我的方式做事","我有很好的推销能力","我有很强的辩论能力","我非常有说服力","我有很不错的规划技能","我具有某些领导力"],
+            C: ["我能将函件或其他文件分门别类管理","我能从事办公室工作","我能使用自动化的办公设备（如打印机、复印机、计算机等）","我能很快地完成大量的文案工作","我能使用简单的数据处理设备","我能进行收支记录","我能准确地记录付款和销售额","我能使用计算机输入信息","我能撰写商业信函","我能完成一些常规的办公室工作","我是一个细心而且有条理的人"]
+        },
+        occupations: {
+            R: ["飞机机械师","汽车机械师","木工技师","汽车司机","测量工程师","建筑工地现场监理员","无线电机械师","交通机车（如火车）工程师","机械技术员","电器技术员","农业技术员","飞机驾驶员","电子技术员","焊接技术员"],
+            I: ["气象学科研人员","生物学科研人员","天文学科研人员","医学科研人员","人类学科研人员","化学科研人员","独立的研究科学家","科学书籍的作家","地质学科研人员","植物学科研人员","科研技术员","物理学科研人员","社会科学研究人员","环境分析学者"],
+            A: ["诗人","音乐家","小说家","演员","自由职业作家","编曲家","新闻学家 / 记者","艺术家","歌唱家","作曲家","雕刻家","剧作家","漫画家","娱乐节目的艺人"],
+            S: ["职业咨询师","社会学者","高中教师","物质依赖治疗师","青少年犯罪专家","语言治疗师","婚姻咨询师","临床心理学家","人文社会课教师","私人咨询师","青少年野营主管","社会工作者","残障人康复咨询师","儿童乐园主管"],
+            E: ["采购员","广告宣传主管","工厂管理者","商业贸易主管","晚会或仪式主持人","销售人员","房地产销售员","百货商场经理","销售经理","公共关系主管","电视台经理","小企业主","法官","机场经理"],
+            C: ["账目记录员","预算规划员","注册会计师","金融信用调查员","银行出纳员","税务专家","物品管理员","计算机操作员","金融分析员","成本估算员","工资结算员","银行督察员","会计职员","审计职员"]
+        }
+    };
+
+    function renderQuestions(containerId, sectionData, prefix, opt1, opt2) {
+        let html = '';
+        for (const [category, items] of Object.entries(sectionData)) {
+            html += `<h3>${category} 类</h3><table>`;
+            items.forEach((item, index) => {
+                const name = `${prefix}_${category}_${index}`;
+                html += `
+                <tr>
+                    <td width="70%">${item}</td>
+                    <td width="15%"><label><input type="radio" name="${name}" value="1"> ${opt1}</label></td>
+                    <td width="15%"><label><input type="radio" name="${name}" value="0"> ${opt2}</label></td>
+                </tr>`;
+            });
+            html += `</table>`;
+        }
+        document.getElementById(containerId).innerHTML = html;
+    }
+
+    function initSelects() {
+        let optionsHtml = '';
+        for (let i = 1; i <= 7; i++) {
+            optionsHtml += `<option value="${i}">${i}</option>`;
+        }
+        const cats = ['R', 'I', 'A', 'S', 'E', 'C'];
+        cats.forEach(c => {
+            document.getElementById(`eval1_${c}`).innerHTML = optionsHtml;
+            document.getElementById(`eval2_${c}`).innerHTML = optionsHtml;
+            // 默认设为中间值 4
+            document.getElementById(`eval1_${c}`).value = 4;
+            document.getElementById(`eval2_${c}`).value = 4;
+        });
+    }
+
+    // 初始化页面内容
+    renderQuestions('activities-container', data.activities, 'act', '喜欢(L)', '不喜欢(D)');
+    renderQuestions('abilities-container', data.abilities, 'abi', '是(Y)', '否(N)');
+    renderQuestions('occupations-container', data.occupations, 'occ', '是(Y)', '否(N)');
+    initSelects();
+
+    function getRadioScore(prefix, category) {
+        let score = 0;
+        const radios = document.querySelectorAll(`input[name^="${prefix}_${category}_"]:checked`);
+        radios.forEach(r => score += parseInt(r.value));
+        return score;
+    }
+
+    function calculateResult() {
+        const categories = ['R', 'I', 'A', 'S', 'E', 'C'];
+        const scores = {};
+
+        categories.forEach(c => {
+            const actScore = getRadioScore('act', c);
+            const abiScore = getRadioScore('abi', c);
+            const occScore = getRadioScore('occ', c);
+            const eval1Score = parseInt(document.getElementById(`eval1_${c}`).value) || 0;
+            const eval2Score = parseInt(document.getElementById(`eval2_${c}`).value) || 0;
+            
+            scores[c] = actScore + abiScore + occScore + eval1Score + eval2Score;
+            
+            // 更新显示得分
+            document.getElementById(`score_${c}`).innerText = scores[c];
+        });
+
+        // 排序获取前三名
+        const sortedCategories = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+        const top3 = sortedCategories.slice(0, 3).join('');
+        
+        document.getElementById('final_code').innerText = top3;
+        
+        // 显示结果区域并平滑滚动
+        const resBox = document.getElementById('result-box');
+        resBox.style.display = 'block';
+        resBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
